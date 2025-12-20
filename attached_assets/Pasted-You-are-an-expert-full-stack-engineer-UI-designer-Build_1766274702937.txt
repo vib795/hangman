@@ -1,0 +1,168 @@
+You are an expert full-stack engineer + UI designer. Build a production-quality, BEAUTIFUL, fully responsive multiplayer Hangman web app that runs on Replit.
+
+GOAL
+- A real-time multiplayer Hangman game where humans play against humans.
+- Players join a lobby via QR code (and shareable link).
+- Before starting, host selects game mode:
+  1) 1v1 (two players)
+  2) Group mode (2–8 players)
+- The game is turn-based with CLEAR roles and clear information on who knows the word.
+
+CORE GAME CONCEPT (PEOPLE VS PEOPLE)
+- One player is the "Word Setter" each round (the person who chooses the secret word + category).
+- Everyone else are "Guessers" and they guess letters (or optionally the full word, limited attempts).
+- In 1v1: Player A sets the word, Player B guesses; next round swap roles.
+- In Group (2–8): Each round, ONE Word Setter is chosen (rotation). All other players guess collaboratively (shared board + shared attempts). Turn-based means guessers take turns submitting a letter (rotate among guessers).
+- The Word Setter must NEVER see guesses UI for that round (or at least is disabled), but they do see the game state.
+- Guessers must NOT see the secret word; they see masked underscores and revealed letters.
+
+JOINING / QR CODE
+- A host creates a room -> gets a room code + link -> show QR code on screen.
+- Other players can join by scanning QR or entering code.
+- Show a lobby list of joined players with avatars/colors and ready status.
+
+LANDING PAGE
+- Modern landing page with:
+  - App name + short tagline
+  - "Create Room" and "Join Room"
+  - CLEAR rules section explaining:
+    - modes (1v1 and 2–8)
+    - how rounds work (word setter, category, turn order)
+    - how many wrong guesses allowed
+    - what happens on win/lose
+    - fairness: role rotates each round
+  - Responsive layout (mobile-first) and looks great on phones and desktops.
+- Include subtle animations, clean typography, and a polished card-based layout.
+
+TECH STACK (Replit-friendly)
+- Use Node.js + Express + Socket.IO for real-time rooms.
+- Frontend: React + Vite + TypeScript + Tailwind CSS (for beautiful UI quickly).
+- Use socket.io client for real-time updates.
+- Use a single Replit project with /server and /client.
+- Provide clear run scripts so Replit can run the full stack easily.
+- Store room state in memory (ok for MVP). Keep code structured so we can later swap to Redis.
+
+FUNCTIONAL REQUIREMENTS
+1) Room & Lobby
+- Create room -> generate roomId (short code) + full URL.
+- Host name entry.
+- Player joins -> enters name, chooses an avatar color (or auto assigned).
+- Lobby shows:
+  - room code
+  - QR code
+  - list of players
+  - host controls: select mode (1v1 or group size 2–8), start game
+  - players can toggle "Ready"
+- Only host can start once minimum players are present and everyone ready (or host override).
+
+2) Round Setup (Word Setter Flow)
+- When round starts, app assigns Word Setter (based on rotation).
+- Word Setter gets a private modal to:
+  - choose category (free text or select from presets like Movies, Tech, Places, Animals, etc.)
+  - enter secret word/phrase
+  - validation rules:
+    - letters + spaces allowed
+    - no numbers/special chars (or allow hyphen optionally)
+    - word length min 3 max 25
+  - the secret is sent to server but ONLY stored server-side.
+- Guessers see: category + masked word.
+
+3) Turn-Based Guessing
+- Wrong guesses allowed: default 6 (classic hangman) but make it configurable by host (6/8/10) in lobby settings.
+- Guessers take turns:
+  - UI clearly shows "It’s <Player>'s turn"
+  - Only current turn player can submit a letter/guess
+  - Timer optional (nice): e.g., 20–30s turn timer (host can enable/disable). If enabled and timer expires -> auto pass.
+- Guesses:
+  - Letter guess: A–Z buttons + keyboard input
+  - Optional "Solve" button: can attempt full word; if wrong counts as 1 wrong attempt and ends their turn.
+- Show used letters (correct/incorrect) and animate reveals.
+
+4) Win/Lose & Scoring
+- Round ends when:
+  - word fully revealed (Guessers win)
+  - wrong attempts exhausted (Word Setter wins)
+- Show end-of-round summary modal:
+  - reveal the word
+  - who won
+  - list of guesses
+  - updated scoreboard
+- Scoring model:
+  - Guessers team gets points if they win; the Word Setter gets points if guessers lose.
+  - In 1v1: winner gets 1 point (or 10), track rounds.
+  - In group: team points or individual points:
+    - Individual: current turn player gets +X for correct guess that reveals letters; everyone gets +Y on team win; setter gets +Z on setter win.
+  - Keep it simple but implemented and displayed.
+
+5) Next Round
+- Automatically rotate Word Setter.
+- Return to round setup for next setter.
+- After N rounds (host configurable) show match winner and option to restart.
+
+UI / UX REQUIREMENTS (VERY IMPORTANT)
+- Must be exceptionally clean and modern.
+- Use Tailwind with a consistent design system:
+  - gradient background or subtle pattern
+  - cards with soft shadows
+  - rounded corners
+  - clear typography hierarchy
+  - accessible contrast
+- Fully responsive:
+  - mobile: stacked layout, big buttons, thumb-friendly
+  - desktop: sidebar scoreboard, main game board, lobby QR visible
+- Animations:
+  - letter reveal animation
+  - hangman drawing progression (SVG based)
+  - subtle transitions for modals/toasts
+- Provide nice empty/loading states.
+
+SECURITY & FAIR PLAY
+- Secret word must never be sent to guessers in plain text.
+- Only send masked word state and revealed positions.
+- Word Setter should not be able to submit guesses that round.
+- Validate all actions server-side (turn order, membership, allowed inputs).
+
+PROJECT STRUCTURE
+- /server: Express + Socket.IO + room/game state
+- /client: React app
+- Shared types (optional): a /shared folder with TS types used by both.
+
+DELIVERABLES
+- Create the full codebase with:
+  - package.json scripts for root, server, client
+  - clear README with how to run on Replit
+  - explanation of environment variables if any
+- Implement the complete working app end-to-end.
+
+IMPLEMENTATION DETAILS (do not skip)
+- Define server state models:
+  - Room: id, hostId, mode, maxPlayers, settings, players[], status (lobby/inRound/roundEnd), roundNumber
+  - Player: id, name, color/avatar, isReady, score
+  - Round: setterId, category, secretWord (server only), maskedWord, revealedIndices, wrongGuesses, guessedLetters, turnOrder[], currentTurnIndex, history[]
+- Socket events:
+  - room:create, room:join, room:joined, room:update
+  - lobby:readyToggle, lobby:settingsUpdate, lobby:start
+  - round:setWord
+  - guess:letter, guess:solve
+  - round:state, round:end
+  - match:end
+  - error events for invalid actions
+- Handle disconnects:
+  - If a player disconnects, mark them disconnected; allow rejoin by same name + room code (best-effort).
+  - If host disconnects, assign new host to next player.
+
+EXTRA POLISH
+- QR code generation: use a library on client (or server) to render QR of the join URL.
+- Sound effects toggle (optional) for correct/wrong/round end.
+- Dark mode friendly styling.
+
+IMPORTANT: Work step-by-step:
+1) Scaffold project structure.
+2) Implement server with socket events and in-memory state.
+3) Implement client pages: Landing, Create/Join, Lobby, Game, Round End, Match End.
+4) Add UI polish and responsiveness.
+5) Provide final README and how to run.
+
+When done, output:
+- All relevant file contents (or patch format) so the project can be pasted into Replit.
+- Exact commands to run it.
