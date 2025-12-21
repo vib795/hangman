@@ -87,6 +87,15 @@ Preferred communication style: Simple, everyday language.
 - Round end/match end modals with winner display
 - Responsive design with dark/light theme support
 
+### Play Against Computer (Coop Mode)
+- New game mode where all players work together to guess words selected by the computer
+- Three difficulty levels: Easy (common 4-6 letter words), Medium (moderately complex 6-10 letter words), Hard (challenging 10+ letter words)
+- Ten word categories: Movies, Animals, Countries, Food, Sports, Music, Science, History, Technology, Nature
+- Word bank with ~100 words across all categories and difficulty levels
+- Automatic word selection - no word setter modal needed
+- Scoring: +2 per correct letter, +10 for solving the word, +5 to all players when round is won
+- Used word tracking prevents repetition within same game session
+
 ### Security Measures
 - Secret word sanitized from room state before broadcasting to clients
 - Only the word setter sees the full secret word
