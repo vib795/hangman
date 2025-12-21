@@ -52,7 +52,7 @@ npm install
 npm run dev
 ```
 
-The app runs on port 5000 with both frontend and backend served together.
+The app runs on port 5003 with both frontend and backend served together.
 
 ## Docker Deployment
 
@@ -64,7 +64,7 @@ docker-compose up -d
 
 # Or build and run manually
 docker build -t hangman-party .
-docker run -p 5003:5000 -e SESSION_SECRET=your-secret-key hangman-party
+docker run -p 5003:5003 -e SESSION_SECRET=your-secret-key hangman-party
 ```
 
 The app will be available at `http://localhost:5003`
