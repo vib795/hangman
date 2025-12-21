@@ -24,8 +24,11 @@ export const PLAYER_COLORS = [
   "#F97316", // Orange
 ] as const;
 
-export type GameMode = "1v1" | "group";
+export type GameMode = "1v1" | "group" | "coop";
 export type RoomStatus = "lobby" | "inRound" | "roundEnd" | "matchEnd";
+export type Difficulty = "easy" | "medium" | "hard";
+
+export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 
 export const playerSchema = z.object({
   id: z.string(),
@@ -40,12 +43,14 @@ export const playerSchema = z.object({
 export type Player = z.infer<typeof playerSchema>;
 
 export const roomSettingsSchema = z.object({
-  mode: z.enum(["1v1", "group"]),
+  mode: z.enum(["1v1", "group", "coop"]),
   maxPlayers: z.number().min(2).max(8),
   wrongGuessesAllowed: z.number().min(4).max(10),
   turnTimerEnabled: z.boolean(),
   turnTimerSeconds: z.number().min(10).max(60),
   totalRounds: z.number().min(1).max(10),
+  computerDifficulty: z.enum(["easy", "medium", "hard"]).optional(),
+  computerCategory: z.string().optional(),
 });
 
 export type RoomSettings = z.infer<typeof roomSettingsSchema>;
@@ -62,6 +67,7 @@ export const roundSchema = z.object({
   wrongLetters: z.array(z.string()),
   turnOrder: z.array(z.string()),
   currentTurnIndex: z.number(),
+  isComputerSetter: z.boolean().optional(),
   history: z.array(z.object({
     playerId: z.string(),
     playerName: z.string(),

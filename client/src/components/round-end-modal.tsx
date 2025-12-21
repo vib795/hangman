@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PlayerAvatar } from "./player-avatar";
-import { Trophy, XCircle, ArrowRight, RotateCcw } from "lucide-react";
+import { Trophy, XCircle, ArrowRight, RotateCcw, Bot } from "lucide-react";
 import type { Player, Round } from "@shared/schema";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,7 @@ interface RoundEndModalProps {
   roundNumber: number;
   totalRounds: number;
   onNextRound: () => void;
+  isComputerSetter?: boolean;
 }
 
 export function RoundEndModal({
@@ -36,8 +37,9 @@ export function RoundEndModal({
   roundNumber,
   totalRounds,
   onNextRound,
+  isComputerSetter = false,
 }: RoundEndModalProps) {
-  const setter = players.find((p) => p.id === setterId);
+  const setter = isComputerSetter ? null : players.find((p) => p.id === setterId);
   const guessersWon = winner === "guessers";
   const isLastRound = roundNumber >= totalRounds;
 
@@ -71,7 +73,17 @@ export function RoundEndModal({
             </p>
           </div>
 
-          {setter && (
+          {isComputerSetter ? (
+            <div className="flex items-center justify-center gap-3 p-3 bg-muted/50 rounded-lg">
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                <Bot className="w-4 h-4 text-primary-foreground" />
+              </div>
+              <span className="font-medium">Computer</span>
+              <Badge variant={guessersWon ? "default" : "destructive"} className="ml-auto">
+                {guessersWon ? "You Won!" : "Computer Wins"}
+              </Badge>
+            </div>
+          ) : setter && (
             <div className="flex items-center justify-center gap-3 p-3 bg-muted/50 rounded-lg">
               <PlayerAvatar player={setter} size="sm" />
               <span className="font-medium">{setter.name}</span>

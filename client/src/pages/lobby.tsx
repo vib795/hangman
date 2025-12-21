@@ -24,7 +24,11 @@ import {
   Clock,
   Heart,
   Hash,
+  Bot,
+  Zap,
+  Tag,
 } from "lucide-react";
+import { PRESET_CATEGORIES, DIFFICULTIES } from "@shared/schema";
 import { useState } from "react";
 
 export default function LobbyPage() {
@@ -64,7 +68,8 @@ export default function LobbyPage() {
 
   const canStart = () => {
     if (!room) return false;
-    const minPlayers = room.settings.mode === "1v1" ? 2 : 2;
+    const isCoop = room.settings.mode === "coop";
+    const minPlayers = isCoop ? 1 : 2;
     if (room.players.length < minPlayers) return false;
     
     const allReady = room.players.every((p) => p.isReady || p.isHost);
@@ -219,7 +224,7 @@ export default function LobbyPage() {
                       </Label>
                       <Select
                         value={room.settings.mode}
-                        onValueChange={(value: "1v1" | "group") =>
+                        onValueChange={(value: "1v1" | "group" | "coop") =>
                           updateSettings({
                             mode: value,
                             maxPlayers: value === "1v1" ? 2 : room.settings.maxPlayers,
@@ -232,9 +237,64 @@ export default function LobbyPage() {
                         <SelectContent>
                           <SelectItem value="1v1">1v1 (Head-to-Head)</SelectItem>
                           <SelectItem value="group">Group (2-8 Players)</SelectItem>
+                          <SelectItem value="coop">
+                            <span className="flex items-center gap-1">
+                              <Bot className="w-3 h-3" />
+                              vs Computer
+                            </span>
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
+
+                    {room.settings.mode === "coop" && (
+                      <>
+                        <div className="space-y-2">
+                          <Label className="flex items-center gap-2">
+                            <Zap className="w-4 h-4" />
+                            Difficulty
+                          </Label>
+                          <Select
+                            value={room.settings.computerDifficulty || "medium"}
+                            onValueChange={(value: "easy" | "medium" | "hard") =>
+                              updateSettings({ computerDifficulty: value })
+                            }
+                          >
+                            <SelectTrigger data-testid="select-difficulty">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="easy">Easy (Short words)</SelectItem>
+                              <SelectItem value="medium">Medium (Moderate)</SelectItem>
+                              <SelectItem value="hard">Hard (Long/Tricky)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="flex items-center gap-2">
+                            <Tag className="w-4 h-4" />
+                            Category
+                          </Label>
+                          <Select
+                            value={room.settings.computerCategory || "random"}
+                            onValueChange={(value: string) =>
+                              updateSettings({ computerCategory: value === "random" ? undefined : value })
+                            }
+                          >
+                            <SelectTrigger data-testid="select-category">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="random">Random Category</SelectItem>
+                              {PRESET_CATEGORIES.map((cat) => (
+                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </>
+                    )}
 
                     {room.settings.mode === "group" && (
                       <div className="space-y-2">

@@ -117,12 +117,14 @@ export default function GamePage() {
   }
 
   const round = room.currentRound;
-  const setter = room.players.find((p) => p.id === round.setterId);
+  const isCoop = room.settings.mode === "coop";
+  const isComputerSetter = round.isComputerSetter || round.setterId === "computer";
+  const setter = isComputerSetter ? null : room.players.find((p) => p.id === round.setterId);
   const currentTurnPlayer = room.players.find(
     (p) => p.id === round.turnOrder[round.currentTurnIndex]
   );
   const wrongGuessesLeft = room.settings.wrongGuessesAllowed - round.wrongGuesses;
-  const showWordSetterModal = room.status === "inRound" && isWordSetter && round.maskedWord === "";
+  const showWordSetterModal = room.status === "inRound" && isWordSetter && !isComputerSetter && round.maskedWord === "";
 
   return (
     <div className="min-h-screen bg-background" data-testid="game-page">
@@ -160,14 +162,18 @@ export default function GamePage() {
                   "p-3 rounded-lg text-center",
                   isMyTurn
                     ? "bg-primary text-primary-foreground animate-pulse-glow"
-                    : isWordSetter
+                    : isWordSetter && !isComputerSetter
                     ? "bg-amber-500/10 border border-amber-500/30"
                     : "bg-muted"
                 )}
               >
-                {isWordSetter ? (
+                {isWordSetter && !isComputerSetter ? (
                   <p className="font-medium">
                     You set the word! Watch others try to guess it.
+                  </p>
+                ) : isComputerSetter && !isMyTurn ? (
+                  <p className="font-medium">
+                    Computer chose a word. Wait for your turn!
                   </p>
                 ) : isMyTurn ? (
                   <p className="font-semibold text-lg">
@@ -341,6 +347,7 @@ export default function GamePage() {
         roundNumber={room.roundNumber}
         totalRounds={room.settings.totalRounds}
         onNextRound={nextRound}
+        isComputerSetter={isComputerSetter}
       />
 
       <MatchEndModal

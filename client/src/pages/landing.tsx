@@ -253,6 +253,18 @@ export default function LandingPage() {
                     </div>
                   </CardContent>
                 </Card>
+
+                <Card>
+                  <CardContent className="pt-4 flex items-start gap-4">
+                    <Badge variant="secondary" className="mt-1">vs Computer</Badge>
+                    <div>
+                      <p className="font-medium">Play Against Computer</p>
+                      <p className="text-sm text-muted-foreground">
+                        Computer picks words. Choose difficulty and category. Play solo or with friends!
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
 

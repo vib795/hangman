@@ -5,8 +5,10 @@ import type {
   Round,
   RoomSettings,
   ClientRoom,
+  Difficulty,
 } from "@shared/schema";
-import { PLAYER_COLORS } from "@shared/schema";
+import { PLAYER_COLORS, PRESET_CATEGORIES } from "@shared/schema";
+import { getRandomWord, clearRoomWordHistory } from "./word-bank";
 
 const rooms = new Map<string, Room>();
 
@@ -158,29 +160,53 @@ export function startGame(roomId: string, playerId: string): ClientRoom | null {
   if (room.hostId !== playerId) return null;
   if (room.status !== "lobby") return null;
 
-  const minPlayers = room.settings.mode === "1v1" ? 2 : 2;
+  const isCoop = room.settings.mode === "coop";
+  const minPlayers = isCoop ? 1 : 2;
   if (room.players.length < minPlayers) return null;
 
   room.status = "inRound";
   room.roundNumber = 1;
 
-  const setterId = room.players[0].id;
-  const guessers = room.players.filter((p) => p.id !== setterId);
+  if (isCoop) {
+    const difficulty = room.settings.computerDifficulty || "medium";
+    const category = room.settings.computerCategory || PRESET_CATEGORIES[Math.floor(Math.random() * PRESET_CATEGORIES.length)];
+    const { word, category: selectedCategory } = getRandomWord(category, difficulty, roomId);
 
-  room.currentRound = {
-    setterId,
-    category: "",
-    secretWord: "",
-    maskedWord: "",
-    revealedIndices: [],
-    wrongGuesses: 0,
-    guessedLetters: [],
-    correctLetters: [],
-    wrongLetters: [],
-    turnOrder: guessers.map((p) => p.id),
-    currentTurnIndex: 0,
-    history: [],
-  };
+    room.currentRound = {
+      setterId: "computer",
+      category: selectedCategory,
+      secretWord: word,
+      maskedWord: maskWord(word),
+      revealedIndices: [],
+      wrongGuesses: 0,
+      guessedLetters: [],
+      correctLetters: [],
+      wrongLetters: [],
+      turnOrder: room.players.map((p) => p.id),
+      currentTurnIndex: 0,
+      isComputerSetter: true,
+      history: [],
+    };
+  } else {
+    const setterId = room.players[0].id;
+    const guessers = room.players.filter((p) => p.id !== setterId);
+
+    room.currentRound = {
+      setterId,
+      category: "",
+      secretWord: "",
+      maskedWord: "",
+      revealedIndices: [],
+      wrongGuesses: 0,
+      guessedLetters: [],
+      correctLetters: [],
+      wrongLetters: [],
+      turnOrder: guessers.map((p) => p.id),
+      currentTurnIndex: 0,
+      isComputerSetter: false,
+      history: [],
+    };
+  }
 
   return sanitizeRoomForClient(room);
 }
@@ -324,16 +350,20 @@ function endRound(room: Room, winner: "guessers" | "setter"): { room: ClientRoom
     room.currentRound.maskedWord = room.currentRound.secretWord!;
   }
 
+  const isCoop = room.settings.mode === "coop";
+
   if (winner === "guessers") {
     room.players.forEach((p) => {
-      if (p.id !== room.currentRound?.setterId) {
+      if (isCoop || p.id !== room.currentRound?.setterId) {
         p.score += 5;
       }
     });
   } else {
-    const setter = room.players.find((p) => p.id === room.currentRound?.setterId);
-    if (setter) {
-      setter.score += 10;
+    if (!isCoop) {
+      const setter = room.players.find((p) => p.id === room.currentRound?.setterId);
+      if (setter) {
+        setter.score += 10;
+      }
     }
   }
 
@@ -357,27 +387,52 @@ export function nextRound(roomId: string, playerId: string): ClientRoom | null {
   room.status = "inRound";
   room.roundWinner = null;
 
-  const currentSetterIndex = room.players.findIndex(
-    (p) => p.id === room.currentRound?.setterId
-  );
-  const nextSetterIndex = (currentSetterIndex + 1) % room.players.length;
-  const setterId = room.players[nextSetterIndex].id;
-  const guessers = room.players.filter((p) => p.id !== setterId);
+  const isCoop = room.settings.mode === "coop";
 
-  room.currentRound = {
-    setterId,
-    category: "",
-    secretWord: "",
-    maskedWord: "",
-    revealedIndices: [],
-    wrongGuesses: 0,
-    guessedLetters: [],
-    correctLetters: [],
-    wrongLetters: [],
-    turnOrder: guessers.map((p) => p.id),
-    currentTurnIndex: 0,
-    history: [],
-  };
+  if (isCoop) {
+    const difficulty = room.settings.computerDifficulty || "medium";
+    const category = room.settings.computerCategory || PRESET_CATEGORIES[Math.floor(Math.random() * PRESET_CATEGORIES.length)];
+    const { word, category: selectedCategory } = getRandomWord(category, difficulty, roomId);
+
+    room.currentRound = {
+      setterId: "computer",
+      category: selectedCategory,
+      secretWord: word,
+      maskedWord: maskWord(word),
+      revealedIndices: [],
+      wrongGuesses: 0,
+      guessedLetters: [],
+      correctLetters: [],
+      wrongLetters: [],
+      turnOrder: room.players.map((p) => p.id),
+      currentTurnIndex: 0,
+      isComputerSetter: true,
+      history: [],
+    };
+  } else {
+    const currentSetterIndex = room.players.findIndex(
+      (p) => p.id === room.currentRound?.setterId
+    );
+    const nextSetterIndex = (currentSetterIndex + 1) % room.players.length;
+    const setterId = room.players[nextSetterIndex].id;
+    const guessers = room.players.filter((p) => p.id !== setterId);
+
+    room.currentRound = {
+      setterId,
+      category: "",
+      secretWord: "",
+      maskedWord: "",
+      revealedIndices: [],
+      wrongGuesses: 0,
+      guessedLetters: [],
+      correctLetters: [],
+      wrongLetters: [],
+      turnOrder: guessers.map((p) => p.id),
+      currentTurnIndex: 0,
+      isComputerSetter: false,
+      history: [],
+    };
+  }
 
   return sanitizeRoomForClient(room);
 }
@@ -398,6 +453,8 @@ export function restartMatch(roomId: string, playerId: string): ClientRoom | nul
   room.currentRound = null;
   room.roundWinner = null;
   room.matchWinner = null;
+
+  clearRoomWordHistory(roomId);
 
   return sanitizeRoomForClient(room);
 }
