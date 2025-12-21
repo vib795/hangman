@@ -48,6 +48,16 @@ export default function GamePage() {
   const [isShaking, setIsShaking] = useState(false);
   const [lastRevealedIndices, setLastRevealedIndices] = useState<number[]>([]);
   const [secretWord, setSecretWord] = useState("");
+  const [roundEndDismissed, setRoundEndDismissed] = useState(false);
+  const [matchEndDismissed, setMatchEndDismissed] = useState(false);
+
+  // Reset dismissed state when game status changes
+  useEffect(() => {
+    if (room?.status === "inRound") {
+      setRoundEndDismissed(false);
+      setMatchEndDismissed(false);
+    }
+  }, [room?.status]);
 
   useEffect(() => {
     if (error) {
@@ -337,7 +347,7 @@ export default function GamePage() {
       />
 
       <RoundEndModal
-        open={room.status === "roundEnd"}
+        open={room.status === "roundEnd" && !roundEndDismissed}
         winner={room.roundWinner}
         secretWord={secretWord || round.maskedWord.replace(/_/g, "?")}
         round={round}
@@ -347,17 +357,17 @@ export default function GamePage() {
         roundNumber={room.roundNumber}
         totalRounds={room.settings.totalRounds}
         onNextRound={nextRound}
-        onClose={() => {}}
+        onClose={() => setRoundEndDismissed(true)}
         isComputerSetter={isComputerSetter}
       />
 
       <MatchEndModal
-        open={room.status === "matchEnd"}
+        open={room.status === "matchEnd" && !matchEndDismissed}
         players={room.players}
         isHost={isHost}
         onRestart={restartMatch}
         onLeave={handleLeave}
-        onClose={() => {}}
+        onClose={() => setMatchEndDismissed(true)}
       />
 
       <SolveModal
