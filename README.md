@@ -54,6 +54,50 @@ npm run dev
 
 The app runs on port 5000 with both frontend and backend served together.
 
+## Docker Deployment
+
+### Run Locally with Docker
+
+```bash
+# Build and run with Docker Compose
+docker-compose up -d
+
+# Or build and run manually
+docker build -t hangman-party .
+docker run -p 5000:5000 -e SESSION_SECRET=your-secret-key hangman-party
+```
+
+The app will be available at `http://localhost:5000`
+
+### Host on Cloud Platforms
+
+**Railway:**
+1. Push to GitHub
+2. Connect repo to Railway
+3. Railway auto-detects Dockerfile and deploys
+
+**Fly.io:**
+```bash
+fly launch
+fly deploy
+```
+
+**DigitalOcean App Platform:**
+1. Connect GitHub repo
+2. Select Dockerfile as build type
+3. Deploy
+
+**Any VPS (Ubuntu):**
+```bash
+# Install Docker
+curl -fsSL https://get.docker.com | sh
+
+# Clone and run
+git clone <your-repo>
+cd hangman-party
+docker-compose up -d
+```
+
 ## License
 
 [MIT](LICENSE)
