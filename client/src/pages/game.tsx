@@ -115,6 +115,30 @@ export default function GamePage() {
     solveWord(word);
   };
 
+  // Keyboard support for letter guessing
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      // Only handle single letter keys
+      if (e.key.length === 1 && /^[a-zA-Z]$/.test(e.key)) {
+        // Don't trigger if user is typing in an input field
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+          return;
+        }
+        // Only allow guessing if it's the player's turn and game is in progress
+        if (isMyTurn && room?.status === "inRound" && room.currentRound?.category) {
+          const letter = e.key.toUpperCase();
+          // Check if letter hasn't been guessed yet
+          if (!room.currentRound.guessedLetters.includes(letter)) {
+            handleGuess(letter);
+          }
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyPress);
+    return () => window.removeEventListener("keydown", handleKeyPress);
+  }, [isMyTurn, room?.status, room?.currentRound?.category, room?.currentRound?.guessedLetters]);
+
   if (!room || !room.currentRound) {
     return (
       <div className="min-h-screen flex items-center justify-center">
