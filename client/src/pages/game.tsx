@@ -347,6 +347,7 @@ export default function GamePage() {
         roundNumber={room.roundNumber}
         totalRounds={room.settings.totalRounds}
         onNextRound={nextRound}
+        onClose={() => {}}
         isComputerSetter={isComputerSetter}
       />
 
@@ -356,6 +357,7 @@ export default function GamePage() {
         isHost={isHost}
         onRestart={restartMatch}
         onLeave={handleLeave}
+        onClose={() => {}}
       />
 
       <SolveModal

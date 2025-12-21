@@ -17,6 +17,7 @@ interface MatchEndModalProps {
   isHost: boolean;
   onRestart: () => void;
   onLeave: () => void;
+  onClose?: () => void;
 }
 
 export function MatchEndModal({
@@ -25,6 +26,7 @@ export function MatchEndModal({
   isHost,
   onRestart,
   onLeave,
+  onClose,
 }: MatchEndModalProps) {
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
   const winner = sortedPlayers[0];
@@ -39,8 +41,8 @@ export function MatchEndModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="sm:max-w-md [&>button]:hidden" onInteractOutside={(e) => e.preventDefault()}>
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose?.()}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex flex-col items-center gap-2 text-2xl pb-2">
             <Trophy className="w-16 h-16 text-amber-500 animate-bounce-in" />

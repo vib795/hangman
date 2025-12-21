@@ -23,6 +23,7 @@ interface RoundEndModalProps {
   roundNumber: number;
   totalRounds: number;
   onNextRound: () => void;
+  onClose?: () => void;
   isComputerSetter?: boolean;
 }
 
@@ -37,6 +38,7 @@ export function RoundEndModal({
   roundNumber,
   totalRounds,
   onNextRound,
+  onClose,
   isComputerSetter = false,
 }: RoundEndModalProps) {
   const setter = isComputerSetter ? null : players.find((p) => p.id === setterId);
@@ -44,8 +46,8 @@ export function RoundEndModal({
   const isLastRound = roundNumber >= totalRounds;
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="sm:max-w-md [&>button]:hidden" onInteractOutside={(e) => e.preventDefault()}>
+    <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose?.()}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-center gap-2 text-2xl">
             {guessersWon ? (
