@@ -64,10 +64,10 @@ docker-compose up -d
 
 # Or build and run manually
 docker build -t hangman-party .
-docker run -p 5000:5000 -e SESSION_SECRET=your-secret-key hangman-party
+docker run -p 5003:5000 -e SESSION_SECRET=your-secret-key hangman-party
 ```
 
-The app will be available at `http://localhost:5000`
+The app will be available at `http://localhost:5003`
 
 ### Host on Cloud Platforms
 
