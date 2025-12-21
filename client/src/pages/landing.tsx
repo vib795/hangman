@@ -113,7 +113,7 @@ export default function LandingPage() {
                 <Button
                   size="lg"
                   onClick={handleCreateRoom}
-                  disabled={isCreating || !playerName.trim()}
+                  disabled={isCreating}
                   className="w-full"
                   data-testid="button-create-room"
                 >
@@ -148,7 +148,7 @@ export default function LandingPage() {
                   <Button
                     variant="outline"
                     onClick={handleJoinRoom}
-                    disabled={isJoining || !playerName.trim() || !roomCode.trim()}
+                    disabled={isJoining}
                     data-testid="button-join-room"
                   >
                     {isJoining ? (
