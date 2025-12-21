@@ -56,4 +56,4 @@ The app runs on port 5000 with both frontend and backend served together.
 
 ## License
 
-MIT
+[MIT](LICENSE)
