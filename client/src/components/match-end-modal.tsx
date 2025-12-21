@@ -40,7 +40,7 @@ export function MatchEndModal({
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="sm:max-w-md [&>button]:hidden" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex flex-col items-center gap-2 text-2xl pb-2">
             <Trophy className="w-16 h-16 text-amber-500 animate-bounce-in" />
